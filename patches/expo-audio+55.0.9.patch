@@ -1,0 +1,224 @@
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+index f7c4364..4b7fc15 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+@@ -37,6 +37,8 @@ import java.util.UUID
+ 
+ private const val PLAYBACK_STATUS_UPDATE = "playbackStatusUpdate"
+ private const val AUDIO_SAMPLE_UPDATE = "audioSampleUpdate"
++private const val REMOTE_NEXT = "remoteNext"
++private const val REMOTE_PREVIOUS = "remotePrevious"
+ private const val SEEK_JUMP_INTERVAL_MS: Long = 10_000
+ 
+ @UnstableApi
+@@ -161,6 +163,14 @@ class AudioPlayer(
+     }
+   }
+ 
++  fun emitRemoteNext() {
++    emit(REMOTE_NEXT, emptyMap<String, Any>())
++  }
++
++  fun emitRemotePrevious() {
++    emit(REMOTE_PREVIOUS, emptyMap<String, Any>())
++  }
++
+   private fun startUpdating() {
+     updateJob?.cancel()
+     updateJob = flow {
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioRecords.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioRecords.kt
+index 1d9541e..df16f78 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioRecords.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/AudioRecords.kt
+@@ -96,12 +96,16 @@ enum class AndroidAudioEncoder(val value: String) : Enumerable {
+ 
+ enum class LockScreenButtons(val value: Int) : Enumerable {
+   SEEK_FORWARD(0),
+-  SEEK_BACKWARD(1)
++  SEEK_BACKWARD(1),
++  NEXT_TRACK(2),
++  PREVIOUS_TRACK(3)
+ }
+ 
+ class AudioLockScreenOptions(
+   @Field val showSeekForward: Boolean,
+-  @Field val showSeekBackward: Boolean
++  @Field val showSeekBackward: Boolean,
++  @Field val showNext: Boolean = false,
++  @Field val showPrevious: Boolean = false
+ ) : Record
+ 
+ enum class InterruptionMode(val value: String) : Enumerable {
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+index 1d9eea1..e965201 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+@@ -75,6 +75,8 @@ class AudioControlsService : MediaSessionService() {
+ 
+         ACTION_SEEK_FORWARD -> currentPlayerRef.seekTo(currentPlayerRef.currentPosition + SEEK_INTERVAL_MS)
+         ACTION_SEEK_BACKWARD -> currentPlayerRef.seekTo(currentPlayerRef.currentPosition - SEEK_INTERVAL_MS)
++        ACTION_NEXT -> currentPlayer?.emitRemoteNext()
++        ACTION_PREVIOUS -> currentPlayer?.emitRemotePrevious()
+       }
+     }
+ 
+@@ -148,7 +150,18 @@ class AudioControlsService : MediaSessionService() {
+       )
+     }
+ 
+-    // Add play/pause button (always present)
++    // Add previous track button if enabled (default to true if options were not mapped correctly)
++    if (currentOptions?.showPrevious != false) {
++      customLayout.add(
++        CommandButton.Builder(CommandButton.ICON_SKIP_PREVIOUS)
++          .setDisplayName("Previous Track")
++          .setEnabled(true)
++          .setSessionCommand(SessionCommand(ACTION_PREVIOUS, Bundle.EMPTY))
++          .build()
++      )
++    }
++
++    // Add play/pause button (always show)
+     customLayout.add(
+       CommandButton.Builder(if (isPlaying) CommandButton.ICON_PAUSE else CommandButton.ICON_PLAY)
+         .setDisplayName(if (isPlaying) "Pause" else "Play")
+@@ -168,6 +181,17 @@ class AudioControlsService : MediaSessionService() {
+       )
+     }
+ 
++    // Add next track button if enabled (default to true if options were not mapped correctly)
++    if (currentOptions?.showNext != false) {
++      customLayout.add(
++        CommandButton.Builder(CommandButton.ICON_SKIP_NEXT)
++          .setDisplayName("Next Track")
++          .setEnabled(true)
++          .setSessionCommand(SessionCommand(ACTION_NEXT, Bundle.EMPTY))
++          .build()
++      )
++    }
++
+     session.setCustomLayout(customLayout)
+   }
+ 
+@@ -401,6 +425,8 @@ class AudioControlsService : MediaSessionService() {
+ 
+     const val ACTION_SEEK_FORWARD = "expo.modules.audio.action.SEEK_FORWARD"
+     const val ACTION_SEEK_BACKWARD = "expo.modules.audio.action.SEEK_BACKWARD"
++    const val ACTION_NEXT = "expo.modules.audio.action.NEXT"
++    const val ACTION_PREVIOUS = "expo.modules.audio.action.PREVIOUS"
+ 
+     const val SEEK_INTERVAL_MS = 10000L
+   }
+diff --git a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
+index 839aaef..a4d11de 100644
+--- a/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
++++ b/node_modules/expo-audio/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
+@@ -35,6 +35,8 @@ class AudioMediaSessionCallback : MediaSession.Callback {
+           MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+             .add(SessionCommand(AudioControlsService.ACTION_SEEK_BACKWARD, Bundle.EMPTY))
+             .add(SessionCommand(AudioControlsService.ACTION_SEEK_FORWARD, Bundle.EMPTY))
++            .add(SessionCommand(AudioControlsService.ACTION_NEXT, Bundle.EMPTY))
++            .add(SessionCommand(AudioControlsService.ACTION_PREVIOUS, Bundle.EMPTY))
+             .build()
+         )
+         .build()
+@@ -56,6 +58,13 @@ class AudioMediaSessionCallback : MediaSession.Callback {
+       AudioControlsService.ACTION_SEEK_BACKWARD -> {
+         session.player.seekTo(session.player.currentPosition - AudioControlsService.SEEK_INTERVAL_MS)
+       }
++      AudioControlsService.ACTION_NEXT -> {
++        // We will handle this in AudioControlsService onStartCommand, 
++        // but adding it here for completeness and session integration.
++      }
++      AudioControlsService.ACTION_PREVIOUS -> {
++        // We will handle this in AudioControlsService onStartCommand
++      }
+     }
+     return super.onCustomCommand(session, controller, command, args)
+   }
+diff --git a/node_modules/expo-audio/build/AudioModule.types.d.ts b/node_modules/expo-audio/build/AudioModule.types.d.ts
+index 93b6901..5bfb22c 100644
+--- a/node_modules/expo-audio/build/AudioModule.types.d.ts
++++ b/node_modules/expo-audio/build/AudioModule.types.d.ts
+@@ -219,6 +219,10 @@ export type AudioEvents = {
+     playbackStatusUpdate(status: AudioStatus): void;
+     /** Fired when audio sampling is enabled and new sample data is available. */
+     audioSampleUpdate(data: AudioSample): void;
++    /** Fired when the next track button is pressed on the lock screen. */
++    remoteNext(): void;
++    /** Fired when the previous track button is pressed on the lock screen. */
++    remotePrevious(): void;
+ };
+ export declare class AudioRecorder extends SharedObject<RecordingEvents> {
+     /**
+diff --git a/node_modules/expo-audio/ios/AudioPlayer.swift b/node_modules/expo-audio/ios/AudioPlayer.swift
+index 6d7cc7b..592d8de 100644
+--- a/node_modules/expo-audio/ios/AudioPlayer.swift
++++ b/node_modules/expo-audio/ios/AudioPlayer.swift
+@@ -4,6 +4,8 @@ import Combine
+ private enum AudioConstants {
+   static let playbackStatus = "playbackStatusUpdate"
+   static let audioSample = "audioSampleUpdate"
++  static let remoteNext = "remoteNext"
++  static let remotePrevious = "remotePrevious"
+ }
+ 
+ public class AudioPlayer: SharedRef<AVPlayer> {
+@@ -134,6 +136,14 @@ public class AudioPlayer: SharedRef<AVPlayer> {
+     }
+   }
+ 
++  func emitRemoteNext() {
++    self.emit(event: AudioConstants.remoteNext, arguments: [:])
++  }
++
++  func emitRemotePrevious() {
++    self.emit(event: AudioConstants.remotePrevious, arguments: [:])
++  }
++
+   func seekTo(seconds: Double, toleranceMillisBefore: Double? = nil, toleranceMillisAfter: Double? = nil) async {
+     let time = CMTime(seconds: seconds, preferredTimescale: CMTimeScale(NSEC_PER_SEC))
+     let toleranceBefore = toleranceMillisBefore.map {
+diff --git a/node_modules/expo-audio/ios/AudioRecords.swift b/node_modules/expo-audio/ios/AudioRecords.swift
+index 31a7e96..ab7d9f4 100644
+--- a/node_modules/expo-audio/ios/AudioRecords.swift
++++ b/node_modules/expo-audio/ios/AudioRecords.swift
+@@ -63,6 +63,8 @@ struct Metadata: Record {
+ struct LockScreenOptions: Record {
+   @Field var showSeekForward: Bool = false
+   @Field var showSeekBackward: Bool = false
++  @Field var showNext: Bool = false
++  @Field var showPrevious: Bool = false
+ }
+ 
+ enum BitRateStrategy: String, Enumerable {
+diff --git a/node_modules/expo-audio/ios/MediaController.swift b/node_modules/expo-audio/ios/MediaController.swift
+index b13872f..8e8a221 100644
+--- a/node_modules/expo-audio/ios/MediaController.swift
++++ b/node_modules/expo-audio/ios/MediaController.swift
+@@ -207,6 +207,8 @@ class MediaController {
+     remoteCommandCenter.changePlaybackPositionCommand.isEnabled = true
+     remoteCommandCenter.skipForwardCommand.isEnabled = options?.showSeekForward ?? false
+     remoteCommandCenter.skipBackwardCommand.isEnabled = options?.showSeekBackward ?? false
++    remoteCommandCenter.nextTrackCommand.isEnabled = options?.showNext ?? false
++    remoteCommandCenter.previousTrackCommand.isEnabled = options?.showPrevious ?? false
+   }
+ 
+   private func disableRemoteCommands() {
+diff --git a/node_modules/expo-audio/src/AudioConstants.ts b/node_modules/expo-audio/src/AudioConstants.ts
+index 72a157c..d1acecd 100644
+--- a/node_modules/expo-audio/src/AudioConstants.ts
++++ b/node_modules/expo-audio/src/AudioConstants.ts
+@@ -11,4 +11,12 @@ export type AudioLockScreenOptions = {
+    * Whether the seek backward button should be displayed on the lock screen.
+    */
+   showSeekBackward?: boolean;
++  /**
++   * Whether the next track button should be displayed on the lock screen.
++   */
++  showNext?: boolean;
++  /**
++   * Whether the previous track button should be displayed on the lock screen.
++   */
++  showPrevious?: boolean;
+ };

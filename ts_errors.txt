@@ -1,0 +1,5 @@
+﻿App.tsx(36,28): error TS2741: Property 'fonts' is missing in type '{ dark: boolean; colors: { primary: string; background: string; card: string; text: string; border: string; notification: string; }; }' but required in type 'Theme'.
+src/screens/LibraryScreen.tsx(23,5): error TS2339: Property 'isLibraryLoading' does not exist on type '{ playSong: (song: Song, queue?: Song[] | undefined) => Promise<void>; togglePlayPause: () => Promise<void>; seek: (ms: number) => Promise<void>; ... 13 more ...; isLoading: boolean; } & { ...; } & { ...; } & { ...; }'.
+src/screens/PlayerScreen.tsx(232,5): error TS1117: An object literal cannot have multiple properties with the same name.
+src/services/storageService.ts(102,35): error TS2339: Property 'cacheDirectory' does not exist on type 'typeof import("C:/Users/Acer/Documents/BX Files/BX VS Code2/VibX/node_modules/expo-file-system/build/index")'.
+src/utils/fileHelpers.ts(22,37): error TS2339: Property 'documentDirectory' does not exist on type 'typeof import("C:/Users/Acer/Documents/BX Files/BX VS Code2/VibX/node_modules/expo-file-system/build/index")'.
