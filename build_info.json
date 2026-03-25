@@ -1,0 +1,43 @@
+﻿[
+  {
+    "id": "932e90bf-bb89-4021-b14d-7c4dfdf93dba",
+    "status": "IN_PROGRESS",
+    "platform": "ANDROID",
+    "artifacts": {},
+    "fingerprint": {
+      "id": "019d1d91-eb70-7be3-826c-e6bd30e609ce",
+      "hash": "1b4a48c131de34bbfba3bea622438998f67bcd86"
+    },
+    "initiatingActor": {
+      "id": "0fd86018-a986-4b59-a18f-73f9dc30c181",
+      "displayName": "xai10"
+    },
+    "logFiles": [
+      "https://job-logs.eascdn.net/production/932e90bf-bb89-4021-b14d-7c4dfdf93dba/1774408193972-cbc37416-21df-44ee-937d-68ede7e4f00d.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260325%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260325T031026Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=6065254af3e48985a23090cf1f2c3be681783ad76323171b125c77a46de5d7e744d34172f31ece0688803d1aa226983c72f4f385c37db59103bf91c0061df0282d150712b9f6f357da758576e13ae938a031dc522e680315bf53ba47492a0bd6124f2fb534c62014c4f3af73281d87ed8990580089b505a5056400c84e5ae7138930c7d7833229d86de286bf93af6c8c13338253087948d948f222a5748d143dd1ac6ac827c5ad0c073f93689dcc1d27dee325ecf4312495b8b175924612ffd965385280b15b4a38e84f5c8dfe57eca3720f77286c0f4880d831c2e81342bb8c09691afeef004f4d78340d8c9797455163efe24119788b4687d9323d4c8ddd4b",
+      "https://job-logs.eascdn.net/production/932e90bf-bb89-4021-b14d-7c4dfdf93dba/1774408198025-d7acdb7d-2f8d-4aef-a796-92aee96134e5.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260325%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260325T031026Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=7fc53ee489a5d53b07bc6feeb54310511cdc606560021dd584d45bdce85d34fddcabecc3f480659ac9face71820e7814610fe5b25fbc1aef55bd511d4326f10b192f98e9c0115bc53eafb5334b346196dc04761d9b260f4228679be8889c12b268f5c5b7875b4604e555f38dfb849dedaf32e4f2e75e8a53ba3fb6cf3e42cc25ab18569a08b0d58e9d31c0e04f0ab88e772010e75245d3af2981f095f7afb7fbc74a33066c2b206d7046f679713b82f5c522a80547ebb48c63d15f7cbe1116717c02870a8b9ff80f1776d514108f3ff8d1ecf4fcbf0a77a310e9b028b8fc1a4c4dc117f9c45acd378eb0ae4abf8b2ed1501ba3692bd88febfba5b0723d819dd0",
+      "https://job-logs.eascdn.net/production/932e90bf-bb89-4021-b14d-7c4dfdf93dba/1774408198204-60a9a9e6-7aff-4af0-81ad-960d2c97982e.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260325%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260325T031026Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=a2770901ac12b3439943a06278228de1465f082dd8dba58a50128d7e3eae3b24b480a47e7b0a39d3552b9226a556e27c0f69fe8ec37ac6900a926ea9a00c2f4e91d041b643937db6945c4559d895a6f62b9b621e7255dc885814f32e737b4e489736f527ee6ece87e7f88b673e302f533c48b4879433c0f7c2f2c8d1b95c040ec379cdf15f9db579e665111566d5c2f2aadbbfd599b13f8ee0666b20885f5883f685ece4947672e51a50b6b50cd83d2532aa39880f180784cb2ad9a525d2912081961ce8d591aa669a7d0429b3f33f34910d38357b6287c48ac72c8d12908668fc9aa427a24f4939aa32a910c468963f471d5e955cba5e2b305dedf3cf21ad89",
+      "https://job-logs.eascdn.net/production/932e90bf-bb89-4021-b14d-7c4dfdf93dba/1774408198375-e3e45a98-c403-4435-92ec-8bc80defb5f4.txt?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=www-production%40exponentjs.iam.gserviceaccount.com%2F20260325%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260325T031058Z&X-Goog-Expires=900&X-Goog-SignedHeaders=host&X-Goog-Signature=591c3373a368d867a7dcea8375a37a8a5255c30a37f26d3784c918fa4c3d5524e297c19b15f976579a00393180cfc1a8f52aa30714a0f5b9cb068324d1f8f5635e879b80fe609863e7597382a2949b3c95e49c6b113e945f2ee544893e1f558a748e7cf799c7ca04adbf4b2f8e55f78801acd501506a55082fff14e13fcfdc097f4efebe0324f53e75d1101c00ff8f9200ad21561991ac2f3f217a46eb7ee33b174fd9516020873912454ff24faf92626035ad15a673a5d18280a4b6d0d2a45d94a4cf360fc2ab3ded8a108799a11ef566a8d8b951e2fa63680dc430437178b861c7f34cb6832f48b8ffeae02813d57dbccef4328d3512e4bea613603cefdf4b"
+    ],
+    "project": {
+      "id": "c7094c5c-7f2f-4730-a4cf-6c58555c50e6",
+      "name": "vibx",
+      "slug": "vibx",
+      "ownerAccount": {
+        "id": "711c4797-fb50-4e35-ac41-3af5e2a42e48",
+        "name": "xai10"
+      }
+    },
+    "distribution": "INTERNAL",
+    "buildProfile": "preview",
+    "sdkVersion": "55.0.0",
+    "appVersion": "1.0.0",
+    "appBuildVersion": "1",
+    "gitCommitHash": "613ad1bd021c903357155f14a40039f996c4333f",
+    "gitCommitMessage": "Pushing project to GitHub",
+    "priority": "NORMAL",
+    "createdAt": "2026-03-25T03:09:53.738Z",
+    "updatedAt": "2026-03-25T03:10:39.651Z",
+    "expirationDate": "2026-04-08T03:09:53.798Z",
+    "isForIosSimulator": false
+  }
+]
